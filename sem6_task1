@@ -1,0 +1,65 @@
+#include <iostream>
+#include <fstream>
+#include <vector>
+#include <sstream>
+#include <cmath>
+using namespace std;
+
+struct Point { double x, y, z, speed, time; };
+
+class TrajectoryLogger {
+public:
+    string filename;
+    vector<Point> points;
+
+    TrajectoryLogger(string f) { filename = f; }
+
+    void addPoint(double x, double y, double z, double speed, double time) {
+        points.push_back({x, y, z, speed, time});
+    }
+
+    void saveToCSV() {
+        ofstream file(filename);
+        file << "time,x,y,z,speed\n";
+        for (auto &p : points)
+            file << p.time << "," << p.x << "," << p.y << "," << p.z << "," << p.speed << "\n";
+        file.close();
+    }
+
+    bool loadFromCSV() {
+        ifstream file(filename);
+        if (!file.is_open()) return false;
+        points.clear();
+        string line;
+        getline(file, line); // заголовок
+        while (getline(file, line)) {
+            stringstream ss(line);
+            Point p; char c;
+            ss >> p.time >> c >> p.x >> c >> p.y >> c >> p.z >> c >> p.speed;
+            points.push_back(p);
+        }
+        return true;
+    }
+
+    double calculateTotalDistance() {
+        double dist = 0;
+        for (int i = 1; i < points.size(); i++) {
+            double dx = points[i].x - points[i-1].x;
+            double dy = points[i].y - points[i-1].y;
+            double dz = points[i].z - points[i-1].z;
+            dist += sqrt(dx*dx + dy*dy + dz*dz);
+        }
+        return dist;
+    }
+
+    double findMaxSpeed() {
+        double m = 0;
+        for (auto &p : points) if (p.speed > m) m = p.speed;
+        return m;
+    }
+
+    void printStatistics() {
+        cout << "Точек: " << points.size() << ", макс. скорость: " << findMaxSpeed()
+             << ", расстояние: " << calculateTotalDistance() << "\n";
+    }
+};
