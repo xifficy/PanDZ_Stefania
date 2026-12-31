@@ -1,0 +1,58 @@
+#include <iostream>
+#include <fstream>
+#include <vector>
+#include <algorithm>
+using namespace std;
+
+struct Target {
+    int id; string name;
+    double x, y, z, priority, distance;
+};
+
+class TargetManager {
+public:
+    vector<Target> targets;
+
+    void addTarget(int id, string name, double x, double y, double z, double priority, double distance) {
+        targets.push_back({id, name, x, y, z, priority, distance});
+    }
+
+    bool removeTarget(int target_id) {
+        for (int i = 0; i < targets.size(); i++) {
+            if (targets[i].id == target_id) {
+                targets.erase(targets.begin() + i);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    void saveTargetsToFile() {
+        ofstream f("targets.txt");
+        for (auto &t : targets)
+            f << t.id << "," << t.name << "," << t.x << "," << t.y << "," << t.z << "," << t.priority << "," << t.distance << "\n";
+    }
+
+    void loadTargetsFromFile() {
+        ifstream f("targets.txt");
+        targets.clear();
+        Target t; char c;
+        while (f >> t.id >> c) {
+            getline(f, t.name, ',');
+            f >> t.x >> c >> t.y >> c >> t.z >> c >> t.priority >> c >> t.distance;
+            targets.push_back(t);
+        }
+    }
+
+    vector<Target> getHighPriorityTargets(double min_priority) {
+        vector<Target> res;
+        for (auto &t : targets) if (t.priority >= min_priority) res.push_back(t);
+        return res;
+    }
+
+    void sortByDistance() {
+        sort(targets.begin(), targets.end(), [](Target &a, Target &b) {
+            return a.distance < b.distance;
+        });
+    }
+};
