@@ -1,0 +1,28 @@
+// Класс Gyroscope - Гироскоп
+// Создать класс Gyroscope, который хранит скорость вращения и флаг калибровки.
+#include <iostream>
+using namespace std;
+
+class Gyroscope {
+public:
+    double angularVelocity;
+    bool calibrationRequired;
+
+    Gyroscope(double v, bool c) {
+        angularVelocity = v; calibrationRequired = c;
+    }
+    void calibrate() { calibrationRequired = false; }
+    void printStatus() {
+        cout << "Скорость: " << angularVelocity << " °/с | Калибровка ";
+        if (calibrationRequired) cout << "требуется\n";
+        else cout << "не требуется\n";
+    }
+};
+
+int main() {
+    Gyroscope g1(120.5, true);
+    g1.printStatus();
+    g1.calibrate();
+    g1.printStatus();
+    return 0;
+}
