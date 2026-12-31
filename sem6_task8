@@ -1,0 +1,46 @@
+#include <iostream>
+#include <fstream>
+#include <vector>
+#include <sstream>
+using namespace std;
+
+class FuelAnalyzer {
+private:
+    vector<double> time_data, fuel_data, rpm_data;
+public:
+    bool loadData(const string& filename) {
+        ifstream f(filename);
+        if (!f.is_open()) return false;
+        string line;
+        getline(f, line);
+        while (getline(f, line)) {
+            stringstream ss(line);
+            double t, fu, rpm; char c;
+            ss >> t >> c >> fu >> c >> rpm;
+            time_data.push_back(t); fuel_data.push_back(fu); rpm_data.push_back(rpm);
+        }
+        return true;
+    }
+
+    void detectAnomalies() {
+        double avg = calculateAverageConsumption();
+        auto isAnomaly = [avg](double consumption, double threshold = 1.5) {
+            return consumption > avg * threshold;
+        };
+        for (int i = 0; i < fuel_data.size(); i++)
+            if (isAnomaly(fuel_data[i]))
+                cout << "Аномалия на t=" << time_data[i] << "\n";
+    }
+
+    double calculateAverageConsumption() {
+        if (fuel_data.empty()) return 0;
+        double sum = 0;
+        for (double f : fuel_data) sum += f;
+        return sum / fuel_data.size();
+    }
+
+    void generateReport(const string& filename) {
+        ofstream f(filename);
+        f << "Средний расход: " << calculateAverageConsumption() << "\n";
+    }
+};
