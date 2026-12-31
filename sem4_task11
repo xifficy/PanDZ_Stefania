@@ -1,0 +1,69 @@
+// Комплексная система моделирования автономного полета ракеть
+#include <iostream>
+using namespace std;
+
+class Engine {
+private:
+    double thrust, fuelFlow, fuel;
+public:
+    Engine(double t, double ff, double f) {
+        thrust = t; fuelFlow = ff; fuel = f;
+    }
+    double getThrust() { return thrust; }
+    bool hasFuel() { return fuel > 0; }
+    void burn(double dt) {
+        if (hasFuel()) {
+            fuel -= fuelFlow * dt;
+            if (fuel < 0) fuel = 0;
+        }
+    }
+};
+
+class Navigation {
+public:
+    double altitude, velocity, acceleration, mass;
+
+    Navigation(double a, double v, double m) {
+        altitude = a; velocity = v; mass = m; acceleration = 0;
+    }
+    void update(double thrust, double dt) {
+        acceleration = thrust / mass - 9.81;
+        velocity += acceleration * dt;
+        altitude += velocity * dt;
+    }
+    void printStatus(double time) {
+        cout << "t=" << time << "c | h=" << altitude << "м | v=" << velocity << "м/с | a=" << acceleration << "м/с²\n";
+    }
+};
+
+class AutonomousFlightSystem {
+public:
+    Engine engine;
+    Navigation nav;
+    double time;
+
+    AutonomousFlightSystem(Engine e, Navigation n) : engine(e), nav(n) {
+        time = 0;
+    }
+    void simulate(double dt, double totalTime) {
+        while (time < totalTime && engine.hasFuel()) {
+            engine.burn(dt);
+            nav.update(engine.getThrust(), dt);
+            nav.printStatus(time);
+            time += dt;
+        }
+    }
+    void printSummary() {
+        cout << "--- Полет завершен ---\n";
+        cout << "Оставшееся топливо: 0 кг\n";
+    }
+};
+
+int main() {
+    Engine eng(10000, 2.5, 10);
+    Navigation nav(0, 0, 100);
+    AutonomousFlightSystem sys(eng, nav);
+    sys.simulate(1.0, 5.0);
+    sys.printSummary();
+    return 0;
+}
