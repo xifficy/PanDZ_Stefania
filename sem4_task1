@@ -1,0 +1,38 @@
+// Создать класс Sensor, моделирующий работу навигационного датчика
+#include <iostream>
+using namespace std;
+
+class Sensor {
+public:
+    double signalStrength;
+    bool isActive;
+
+    Sensor(double s) {
+        if (s < 0) s = 0;
+        signalStrength = s;
+        isActive = true;
+    }
+    void activate() { isActive = true; }
+    void deactivate() { isActive = false; }
+    void setSignalStrength(double s) {
+        if (s < 0) s = 0;
+        signalStrength = s;
+    }
+    double getSignalStrength() { return signalStrength; }
+    void printStatus() {
+        if (isActive)
+            cout << "Датчик активен | Сила сигнала: " << signalStrength << " дБ\n";
+        else
+            cout << "Датчик выключен | Сила сигнала: " << signalStrength << " дБ\n";
+    }
+};
+
+int main() {
+    Sensor s1(45.5);
+    s1.printStatus();
+    s1.setSignalStrength(-10);
+    s1.printStatus();
+    s1.deactivate();
+    s1.printStatus();
+    return 0;
+}
