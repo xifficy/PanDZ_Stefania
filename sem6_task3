@@ -1,0 +1,30 @@
+#include <iostream>
+#include <fstream>
+#include <vector>
+using namespace std;
+
+struct TelemetryData { double time, altitude, speed, heading, fuel; };
+
+class TelemetryLogger {
+public:
+    vector<TelemetryData> logs;
+
+    bool logData(double time, double altitude, double speed, double heading, double fuel) {
+        logs.push_back({time, altitude, speed, heading, fuel});
+        return true;
+    }
+
+    void rotateFileIfNeeded() { /* для простоты пусто */ }
+
+    vector<TelemetryData> readLogFile(const string& filename) {
+        vector<TelemetryData> res;
+        ifstream f(filename, ios::binary);
+        TelemetryData d;
+        while (f.read((char*)&d, sizeof(d))) res.push_back(d);
+        return res;
+    }
+
+    void printLogSummary() {
+        cout << "Записей: " << logs.size() << "\n";
+    }
+};
