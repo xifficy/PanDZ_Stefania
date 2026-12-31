@@ -1,0 +1,37 @@
+#include <iostream>
+#include <fstream>
+#include <vector>
+using namespace std;
+
+struct TrajPoint { double time, velocity, altitude, distance, fuel; };
+
+class Trajectory {
+public:
+    vector<TrajPoint> points;
+
+    bool saveToCSV(const string& filename) {
+        ofstream f(filename);
+        f << "time,velocity,altitude,distance,fuel\n";
+        for (auto &p : points)
+            f << p.time << "," << p.velocity << "," << p.altitude << "," << p.distance << "," << p.fuel << "\n";
+        return true;
+    }
+
+    void generatePlotScript(const string& filename) {
+        ofstream f(filename);
+        f << "plot 'trajectory.csv' using 1:2\n";
+    }
+
+    void saveReport(const string& filename) {
+        ofstream f(filename);
+        double totalTime = points.empty() ? 0 : points.back().time;
+        double totalFuel = points.empty() ? 0 : points.front().fuel - points.back().fuel;
+        double avgVel = 0;
+        for (auto &p : points) avgVel += p.velocity;
+        if (!points.empty()) avgVel /= points.size();
+
+        f << "Total flight time: " << totalTime << " s\n";
+        f << "Total fuel consumed: " << totalFuel << " kg\n";
+        f << "Average velocity: " << avgVel << " m/s\n";
+    }
+};
