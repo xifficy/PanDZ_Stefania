@@ -1,0 +1,29 @@
+// Управление параметрами полета
+#include <iostream>
+using namespace std;
+
+class FlightComputer {
+public:
+    double altitude, velocity, fuel, thrust;
+
+    FlightComputer(double a, double v, double f, double t) {
+        altitude = a; velocity = v; fuel = f; thrust = t;
+    }
+    void simulateStep(double dt) {
+        velocity += (thrust / 1000.0 - 9.8) * dt;
+        altitude += velocity * dt;
+        fuel -= dt * 2;
+    }
+    void printStatus() {
+        cout << "высота=" << altitude << "м, скорость=" << velocity << "м/с, топливо=" << fuel << "\n";
+    }
+};
+
+int main() {
+    FlightComputer fc(0, 0, 100, 12000);
+    for (int i = 0; i < 5; i++) {
+        fc.simulateStep(0.5);
+        fc.printStatus();
+    }
+    return 0;
+}
