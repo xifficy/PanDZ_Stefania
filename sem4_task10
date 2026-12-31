@@ -1,0 +1,39 @@
+// Анализ маршрута и статистики
+#include <iostream>
+#include <vector>
+#include <cmath>
+using namespace std;
+
+class DroneFlight {
+public:
+    vector<double> x, y;
+    double totalDistance;
+
+    DroneFlight() {
+        x.push_back(0); y.push_back(0);
+        totalDistance = 0;
+    }
+    void addPoint(double newX, double newY) {
+        double dx = newX - x.back();
+        double dy = newY - y.back();
+        totalDistance += sqrt(dx*dx + dy*dy);
+        x.push_back(newX);
+        y.push_back(newY);
+    }
+    double getTotalDistance() { return totalDistance; }
+    void printPath() {
+        cout << "Точки маршрута:\n";
+        for (int i = 0; i < x.size(); i++) {
+            cout << "(" << x[i] << ", " << y[i] << ")\n";
+        }
+    }
+};
+
+int main() {
+    DroneFlight d;
+    d.addPoint(3, 4);
+    d.addPoint(6, 8);
+    d.printPath();
+    cout << "Пройдено: " << d.getTotalDistance() << " м\n";
+    return 0;
+}
