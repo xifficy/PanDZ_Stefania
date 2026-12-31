@@ -1,0 +1,54 @@
+#include <iostream>
+#include <fstream>
+#include <vector>
+#include <sstream>
+using namespace std;
+
+class TelemetryFilter {
+private:
+    vector<vector<string>> data;
+public:
+    bool loadFromCSV(const string& filename) {
+        ifstream f(filename);
+        if (!f.is_open()) return false;
+        string line;
+        getline(f, line); // заголовок
+        while (getline(f, line)) {
+            stringstream ss(line);
+            vector<string> row;
+            string cell;
+            while (getline(ss, cell, ',')) row.push_back(cell);
+            data.push_back(row);
+        }
+        return true;
+    }
+
+    void filterData() {
+        auto isValidAltitude = [](double alt) { return alt >= 0 && alt <= 20000; };
+        auto isValidSpeed = [](double speed) { return speed >= 0 && speed <= 500; };
+        vector<vector<string>> filtered;
+        for (auto &row : data) {
+            if (row.size() < 5) continue;
+            if (isValidAltitude(stod(row[1])) && isValidSpeed(stod(row[2])))
+                filtered.push_back(row);
+        }
+        data = filtered;
+    }
+
+    bool saveToCSV(const string& filename) {
+        ofstream f(filename);
+        f << "time,altitude,speed,heading,fuel\n";
+        for (auto &r : data) {
+            for (int i = 0; i < r.size(); i++) {
+                f << r[i];
+                if (i < r.size() - 1) f << ",";
+            }
+            f << "\n";
+        }
+        return true;
+    }
+
+    void printFilteredStats() {
+        cout << "Осталось записей: " << data.size() << "\n";
+    }
+};
