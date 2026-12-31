@@ -1,0 +1,50 @@
+#include <iostream>
+#include <fstream>
+#include <vector>
+#include <string>
+using namespace std;
+
+struct Rule { string field; double minVal, maxVal; };
+
+class DataValidator {
+public:
+    vector<Rule> rules;
+    int totalChecks = 0, validChecks = 0;
+
+    void addValidationRule(string field, double min, double max) {
+        rules.push_back({field, min, max});
+    }
+
+    bool validateCoordinates(double x, double y, double z) {
+        totalChecks++;
+        bool ok = (z >= 0 && z <= 5000);
+        if (ok) validChecks++;
+        return ok;
+    }
+
+    bool validateSpeed(double speed) {
+        totalChecks++;
+        bool ok = (speed >= 0 && speed <= 300);
+        if (ok) validChecks++;
+        return ok;
+    }
+
+    bool validateAcceleration(double acc) {
+        totalChecks++;
+        bool ok = (acc >= 0 && acc <= 20);
+        if (ok) validChecks++;
+        return ok;
+    }
+
+    void generateValidationReport() {
+        ofstream f("validation_report.txt");
+        f << "Отчет валидации:\n";
+        if (getValidationScore() < 100) f << "Обнаружены ошибки\n";
+        f << "Общий результат: " << getValidationScore() << "% данных валидны\n";
+    }
+
+    double getValidationScore() {
+        if (totalChecks == 0) return 100;
+        return (double)validChecks / totalChecks * 100.0;
+    }
+};
