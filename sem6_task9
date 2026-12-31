@@ -1,0 +1,54 @@
+#include <iostream>
+#include <fstream>
+#include <vector>
+#include <map>
+#include <sstream>
+using namespace std;
+
+class Aircraft {
+public:
+    double mass, wing_area, Cx, Cy, max_thrust, specific_consumption;
+
+    bool loadFromFile(const string& filename) {
+        ifstream f(filename);
+        if (!f.is_open()) return false;
+        map<string, double> params;
+        string line;
+        while (getline(f, line)) {
+            auto pos = line.find('=');
+            if (pos != string::npos)
+                params[line.substr(0, pos)] = stod(line.substr(pos + 1));
+        }
+        mass = params["mass"]; wing_area = params["wing_area"];
+        Cx = params["Cx"]; Cy = params["Cy"];
+        max_thrust = params["max_thrust"]; specific_consumption = params["specific_consumption"];
+        return true;
+    }
+};
+
+class Environment {
+public:
+    vector<double> alt, dens, press;
+
+    bool loadAtmosphereTable(const string& filename) {
+        ifstream f(filename);
+        if (!f.is_open()) return false;
+        string line; getline(f, line);
+        while (getline(f, line)) {
+            stringstream ss(line); double a, d, p; char c;
+            ss >> a >> c >> d >> c >> p;
+            alt.push_back(a); dens.push_back(d); press.push_back(p);
+        }
+        return true;
+    }
+
+    double getDensity(double altitude) {
+        for (int i = 0; i < alt.size() - 1; i++) {
+            if (altitude >= alt[i] && altitude <= alt[i+1]) {
+                double k = (altitude - alt[i]) / (alt[i+1] - alt[i]);
+                return dens[i] + k * (dens[i+1] - dens[i]);
+            }
+        }
+        return dens.back();
+    }
+};
