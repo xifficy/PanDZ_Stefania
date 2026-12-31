@@ -1,0 +1,49 @@
+#include <iostream>
+#include <fstream>
+#include <vector>
+#include <sstream>
+#include <cmath>
+#include <algorithm>
+using namespace std;
+
+class WaypointSorter {
+private:
+    struct Waypoint {
+        int id; double x, y, z; string name; double distance;
+    };
+    vector<Waypoint> waypoints;
+public:
+    bool loadWaypoints(const string& filename) {
+        ifstream f(filename);
+        if (!f.is_open()) return false;
+        waypoints.clear();
+        string line;
+        while (getline(f, line)) {
+            stringstream ss(line);
+            Waypoint w; char c;
+            ss >> w.id >> c >> w.x >> c >> w.y >> c >> w.z >> c >> w.name;
+            waypoints.push_back(w);
+        }
+        return true;
+    }
+
+    void calculateDistances(double cx, double cy, double cz) {
+        for (auto &w : waypoints) {
+            double dx = w.x - cx, dy = w.y - cy, dz = w.z - cz;
+            w.distance = sqrt(dx*dx + dy*dy + dz*dz);
+        }
+    }
+
+    void sortByDistance() {
+        auto compareByDistance = [](const Waypoint& a, const Waypoint& b) {
+            return a.distance < b.distance;
+        };
+        sort(waypoints.begin(), waypoints.end(), compareByDistance);
+    }
+
+    void saveSortedWaypoints(const string& filename) {
+        ofstream f(filename);
+        for (auto &w : waypoints)
+            f << w.id << "," << w.x << "," << w.y << "," << w.z << "," << w.name << "," << w.distance << "\n";
+    }
+};
