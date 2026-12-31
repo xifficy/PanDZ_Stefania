@@ -1,0 +1,62 @@
+#include <iostream>
+#include <fstream>
+#include <vector>
+#include <sstream>
+#include <cmath>
+using namespace std;
+
+struct Waypoint { int id; double x, y, z, speed; string desc; };
+
+class WaypointManager {
+public:
+    vector<Waypoint> waypoints;
+    int current = 0;
+
+    void addWaypoint(int id, double x, double y, double z, double speed, string desc) {
+        waypoints.push_back({id, x, y, z, speed, desc});
+    }
+
+    bool saveRoute() {
+        ofstream f("waypoints.txt");
+        for (auto &w : waypoints)
+            f << w.id << "," << w.x << "," << w.y << "," << w.z << "," << w.speed << "," << w.desc << "\n";
+        return true;
+    }
+
+    bool loadRoute() {
+        ifstream f("waypoints.txt");
+        if (!f.is_open()) return false;
+        waypoints.clear();
+        string line;
+        while (getline(f, line)) {
+            stringstream ss(line);
+            Waypoint w; char c;
+            ss >> w.id >> c >> w.x >> c >> w.y >> c >> w.z >> c >> w.speed >> c >> w.desc;
+            waypoints.push_back(w);
+        }
+        return true;
+    }
+
+    double calculateTotalDistance() {
+        double d = 0;
+        for (int i = 1; i < waypoints.size(); i++) {
+            double dx = waypoints[i].x - waypoints[i-1].x;
+            double dy = waypoints[i].y - waypoints[i-1].y;
+            double dz = waypoints[i].z - waypoints[i-1].z;
+            d += sqrt(dx*dx + dy*dy + dz*dz);
+        }
+        return d;
+    }
+
+    Waypoint getNextWaypoint() {
+        if (current + 1 < waypoints.size()) return waypoints[++current];
+        return waypoints.back();
+    }
+
+    bool checkWaypointReached(double x, double y, double z) {
+        if (waypoints.empty()) return false;
+        auto &w = waypoints[current];
+        double dist = sqrt((x-w.x)*(x-w.x) + (y-w.y)*(y-w.y) + (z-w.z)*(z-w.z));
+        return dist < 1.0;
+    }
+};
